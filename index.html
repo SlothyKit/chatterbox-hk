@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
-    :root { color-scheme: light; /* colours from the printed menu */ --paper: #F9F8F2; --ink: #1B1916; --green: #2B4B3E; --soft: #6A675E; --line: #D6D4CB; --gutter: clamp(20px, 4.5vw, 72px); }
+    :root { color-scheme: light; /* colours from the printed menu */ --paper: #F9F8F2; --ink: #1B1916; --green: #2B4B3E; --soft: #6A675E; --line: #D6D4CB; --red: #EE3D2A; --glide: cubic-bezier(.16, 1, .3, 1); --gutter: clamp(20px, 4.5vw, 72px); }
     * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
     html { scroll-behavior: smooth; }
     body { font: 400 17px/1.5 "Instrument Sans", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; background: var(--paper); color: var(--ink); -webkit-font-smoothing: antialiased; }
@@ -27,6 +27,9 @@
     .intro { display: flex; flex-direction: column; justify-content: space-between; gap: 56px; padding: clamp(28px, 4.5vw, 64px) var(--gutter); }
     .logo { width: min(100%, 440px); height: auto; }
     .intro p { font-size: clamp(24px, 2.5vw, 36px); line-height: 1.2; letter-spacing: -0.015em; max-width: 15em; text-wrap: balance; }
+    .shot { position: relative; overflow: hidden; }
+    .stage { position: absolute; inset: 0; }
+    .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
     .hero-photo { width: 100%; height: 100%; object-fit: cover; }
     .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
     .btn { display: inline-flex; align-items: center; min-height: 52px; padding: 0 24px; border-radius: 99px; font-weight: 600; text-decoration: none; transition: background .2s, color .2s; }
@@ -36,16 +39,43 @@
     .btn-line:hover { box-shadow: inset 0 0 0 1px var(--ink); }
 
     /* Dishes */
-    .dishes, .visit { padding: clamp(56px, 8vw, 120px) var(--gutter); }
+    .dishes, .combos, .visit { padding: clamp(56px, 8vw, 120px) var(--gutter); }
     h2 { font-size: clamp(32px, 4vw, 52px); font-weight: 500; line-height: 1.05; letter-spacing: -0.03em; }
     .dishes h3 { font-size: clamp(20px, 2vw, 26px); font-weight: 500; letter-spacing: -0.015em; color: var(--green); margin-top: clamp(44px, 6vw, 88px); }
-    .dishes h2 + h3 { margin-top: clamp(28px, 3.5vw, 48px); }
+    .dishes .lead + h3 { margin-top: clamp(28px, 3.5vw, 48px); }
     .grid { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(28px, 3.2vw, 48px) clamp(12px, 1.6vw, 24px); margin-top: 20px; }
     .grid img { width: 100%; height: auto; background: #F1EFEA; }
+    .grid li { transform-origin: center bottom; transform: perspective(1000px) translateY(calc((1 - var(--p, 1)) * 90px)) rotateX(calc((1 - var(--p, 1)) * -50deg)) scale(calc(.8 + var(--p, 1) * .2)); opacity: calc(var(--p, 1) * 1.6); }
+    .grid li.flat { transform: none; }
+    .photo::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .4s; background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / .25), transparent 55%); }
+    .fact { z-index: 2; }
+    .fact span { display: inline-block; opacity: 0; transform: translateY(.7em); transition: opacity .3s, transform .5s var(--glide); }
+    .photo:is(.on, :focus-visible) .fact span { opacity: 1; transform: none; transition-delay: calc(140ms + var(--i) * 28ms); }
+    .photo { position: relative; overflow: hidden; transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .5s var(--glide); }
+    .photo img { transition: transform .9s var(--glide); }
+    /* The origin story slides up with a red edge, like the seal */
+    .grid .fact { position: absolute; inset: auto 0 0; margin: 0; padding: 18px 20px 20px; border-top: 3px solid var(--red); background: var(--ink); color: var(--paper); font-size: 17px; line-height: 1.4; transform: translateY(101%); transition: transform .6s var(--glide); }
+    .photo.on .fact, .photo:focus-visible .fact { transform: none; }
+    .photo.on img, .photo:focus-visible img { transform: scale(1.07); }
+    @media (hover: hover) { .photo:hover::before { opacity: 1; } .photo:hover .fact { transform: none; } .photo:hover .fact span { opacity: 1; transform: none; transition-delay: calc(140ms + var(--i) * 28ms); } .photo:hover img { transform: scale(1.07); } }
+    .lead { color: var(--soft); font-size: 19px; margin-top: 16px; max-width: 34em; }
+    .for-touch { display: none; }
     .grid h4 { font-size: 18px; font-weight: 600; line-height: 1.3; margin-top: 14px; text-wrap: balance; }
     .grid p { color: var(--soft); font-size: 16px; margin-top: 2px; }
 
     .note { color: var(--soft); font-size: 15px; margin-top: clamp(32px, 4vw, 56px); }
+
+    /* Combos: the photos unfold like a book. --p goes from 0 (folded) to 1 (flat) as you scroll */
+    .pairs { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 5vw, 72px) clamp(12px, 1.6vw, 24px); margin-top: clamp(28px, 3.5vw, 48px); }
+    .join { display: flex; perspective: 1100px; --fold: calc((1 - var(--p, 1)) * 88deg); }
+    .join img { flex: 1 1 0; width: 0; height: clamp(200px, 23vw, 340px); object-fit: cover; transform-origin: right center; transform: rotateY(var(--fold)); }
+    .join img:last-child { transform-origin: left center; transform: rotateY(calc(var(--fold) * -1)); }
+    .join img:nth-child(2):not(:last-child) { transform: none; }
+    .js .pairs :is(h3, .order, .why) { opacity: calc(var(--p, 1) * 2 - 1); }
+    .flat .join img { transform: none !important; }
+    .pairs h3 { font-size: clamp(22px, 2.2vw, 30px); font-weight: 500; line-height: 1.2; letter-spacing: -0.02em; margin-top: 20px; }
+    .pairs .order { font-weight: 600; margin-top: 8px; }
+    .pairs .why { color: var(--soft); margin-top: 4px; max-width: 34em; }
 
     /* Visit */
     .visit { border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; gap: 40px clamp(32px, 6vw, 96px); }
@@ -63,14 +93,17 @@
       .hero { grid-template-columns: 1fr; min-height: 0; }
       .intro { gap: 32px; padding-block: 32px; }
       .logo { width: min(78%, 320px); }
-      .hero-photo { aspect-ratio: 5 / 4; height: auto; }
+      .shot { aspect-ratio: 5 / 4; }
       .btn { flex: 1 1 auto; justify-content: center; }
       .grid { grid-template-columns: 1fr 1fr; }
       .grid h4 { font-size: 16px; }
-      .visit { grid-template-columns: 1fr; }
+      .visit, .pairs { grid-template-columns: 1fr; }
+      .grid .fact { padding: 10px 12px 12px; font-size: 14px; line-height: 1.3; }
     }
-    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+    @media (hover: none), (max-width: 760px) { .for-mouse { display: none; } .for-touch { display: inline; } }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::after { transition: none !important; animation: none !important; } }
   </style>
+  <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
   <header class="hero">
@@ -82,41 +115,54 @@
         <a class="btn btn-line" href="https://www.instagram.com/chatterbox_malaysia/" target="_blank" rel="noopener">@chatterbox_malaysia</a>
       </div>
     </div>
-    <img class="hero-photo" src="images/hero.jpg" alt="Macanese pork chop bun on a white plate" />
+    <div class="shot"><div class="stage"><img class="hero-photo" src="images/hero.jpg" alt="Macanese pork chop bun on a white plate" /></div></div>
   </header>
 
   <main>
+    <section class="combos">
+      <h2>Better together</h2>
+      <p class="lead">Not sure what to order? Start with one of these.</p>
+      <!-- Suggested combos: change the photos, dishes or reasons below -->
+      <ul class="pairs">
+        <li><div class="join"><img src="images/pork-chop-bun.jpg" alt="" width="900" height="900" loading="lazy" /><img src="images/milk-tea-iced.jpg" alt="" width="900" height="900" loading="lazy" /></div><h3>Afternoon tea</h3><p class="order">Macanese Pork Chop Bun + Iced Hong Kong Milk Tea</p><p class="why">Hot, salty and crisp, then cold and creamy. The strong tea cuts through the fried pork.</p></li>
+        <li><div class="join"><img src="images/french-toast.jpg" alt="" width="900" height="900" loading="lazy" /><img src="images/milk-tea-hot.jpg" alt="" width="900" height="900" loading="lazy" /></div><h3>Sweet tooth</h3><p class="order">Hong Kong French Toast + Hong Kong Milk Tea</p><p class="why">Buttery toast needs something a little bitter. Take a bite, take a sip, repeat.</p></li>
+        <li><div class="join"><img src="images/hot-sour-noodles.jpg" alt="" width="900" height="900" loading="lazy" /><img src="images/red-bean-ice.jpg" alt="" width="900" height="900" loading="lazy" /></div><h3>Spice and ice</h3><p class="order">Hot &amp; Sour Rice Noodle Soup with Braised Beef Brisket + Red Bean Ice with Milk</p><p class="why">Let the soup build up the heat, then cool down with sweet, milky ice.</p></li>
+        <li><div class="join"><img src="images/curry-fish-head.jpg" alt="" width="900" height="900" loading="lazy" /><img src="images/sweet-sour-pork.jpg" alt="" width="900" height="900" loading="lazy" /><img src="images/salted-egg-squid.jpg" alt="" width="900" height="900" loading="lazy" /></div><h3>Table to share</h3><p class="order">Curry Fish Head Claypot + Crispy Sweet &amp; Sour Pork + Golden Salted Egg Squid</p><p class="why">One saucy, one tangy, one rich and crunchy. Add steamed rice for the curry and seasonal greens to balance it out.</p></li>
+      </ul>
+    </section>
+
     <section class="dishes">
       <h2>Signature dishes</h2>
+      <p class="lead"><span class="for-mouse">Hover over a dish to see where it came from.</span><span class="for-touch">Keep scrolling. Each dish tells you where it came from.</span></p>
       <!-- To swap a dish: put the photo in the images folder, then change the file name and text below -->
       <h3>Claypots &amp; mains</h3>
       <ul class="grid">
-        <li><img src="images/curry-fish-head.jpg" alt="" width="900" height="900" loading="lazy" /><h4>Curry Fish Head Claypot</h4><p lang="zh">咖喱鱼头煲</p></li>
-        <li><img src="images/jay-jay-chicken.jpg" alt="" width="900" height="900" loading="lazy" /><h4>Sizzling Claypot Chicken, Ginger &amp; Shallots</h4><p lang="zh">啫啫滑鸡煲</p></li>
-        <li><img src="images/ox-brisket.jpg" alt="" width="900" height="900" loading="lazy" /><h4>Slow-Braised Beef Brisket with Daikon</h4><p lang="zh">萝卜牛腩煲</p></li>
-        <li><img src="images/sweet-sour-pork.jpg" alt="" width="900" height="900" loading="lazy" /><h4>Crispy Sweet &amp; Sour Pork</h4><p lang="zh">香脆咕噜肉</p></li>
-        <li><img src="images/salted-egg-squid.jpg" alt="" width="900" height="900" loading="lazy" /><h4>Golden Salted Egg Squid</h4><p lang="zh">黄金鲜鱿</p></li>
-        <li><img src="images/xo-prawn.jpg" alt="" width="900" height="900" loading="lazy" /><h4>King Prawns in XO Sauce</h4><p lang="zh">XO酱爆大虾</p></li>
+        <li><div class="photo" tabindex="0"><img src="images/curry-fish-head.jpg" alt="" width="900" height="900" loading="lazy" /><p class="fact">Born in Singapore around 1949: an Indian cook’s curry, made to please Chinese diners.</p></div><h4>Curry Fish Head Claypot</h4><p lang="zh">咖喱鱼头煲</p></li>
+        <li><div class="photo" tabindex="0"><img src="images/jay-jay-chicken.jpg" alt="" width="900" height="900" loading="lazy" /><p class="fact">“Jue jue” is Cantonese for the sizzle. This dish is named after the sound of a hot claypot.</p></div><h4>Sizzling Claypot Chicken, Ginger &amp; Shallots</h4><p lang="zh">啫啫滑鸡煲</p></li>
+        <li><div class="photo" tabindex="0"><img src="images/ox-brisket.jpg" alt="" width="900" height="900" loading="lazy" /><p class="fact">A Cantonese classic. The daikon’s job is to soak up all that braising sauce.</p></div><h4>Slow-Braised Beef Brisket with Daikon</h4><p lang="zh">萝卜牛腩煲</p></li>
+        <li><div class="photo" tabindex="0"><img src="images/sweet-sour-pork.jpg" alt="" width="900" height="900" loading="lazy" /><p class="fact">Cantonese, from the 1700s. One story says “gu lou” is the sound of you gulping.</p></div><h4>Crispy Sweet &amp; Sour Pork</h4><p lang="zh">香脆咕噜肉</p></li>
+        <li><div class="photo" tabindex="0"><img src="images/salted-egg-squid.jpg" alt="" width="900" height="900" loading="lazy" /><p class="fact">Salted duck eggs are an old trick. A Chinese farming book covered them about 1,500 years ago.</p></div><h4>Golden Salted Egg Squid</h4><p lang="zh">黄金鲜鱿</p></li>
+        <li><div class="photo" tabindex="0"><img src="images/xo-prawn.jpg" alt="" width="900" height="900" loading="lazy" /><p class="fact">XO sauce is from 1980s Hong Kong and named after the cognac. There’s no cognac in it.</p></div><h4>King Prawns in XO Sauce</h4><p lang="zh">XO酱爆大虾</p></li>
       </ul>
 
       <h3>Rice &amp; noodles</h3>
       <ul class="grid">
-        <li><img src="images/cheese-baked-rice.jpg" alt="" width="900" height="900" loading="lazy" /><h4>Baked Cheese Rice, Pork or Chicken Chop</h4><p lang="zh">芝士烧汁焗猪扒饭</p></li>
-        <li><img src="images/beef-hor-fun.jpg" alt="" width="900" height="900" loading="lazy" /><h4>Chatterbox <span style="white-space: nowrap">Wok-Fried</span> Beef Hor Fun</h4><p lang="zh">士啡干炒牛河</p></li>
-        <li><img src="images/hot-sour-noodles.jpg" alt="" width="900" height="900" loading="lazy" /><h4>Hot &amp; Sour Rice Noodle Soup with Braised Beef Brisket</h4><p lang="zh">牛腩酸辣米线</p></li>
-        <li><img src="images/pork-chop-rice.jpg" alt="" width="900" height="900" loading="lazy" /><h4>Pork Chop in House Sauce, Rice &amp; Fried Egg</h4><p lang="zh">柳汁猪扒饭</p></li>
-        <li><img src="images/yang-zhou-fried-rice.jpg" alt="" width="900" height="900" loading="lazy" /><h4>Yangzhou Fried Rice</h4><p lang="zh">扬州炒饭</p></li>
-        <li><img src="images/singapore-vermicelli.jpg" alt="" width="900" height="900" loading="lazy" /><h4>Singapore Curry Rice Vermicelli</h4><p lang="zh">星洲炒米粉</p></li>
+        <li><div class="photo" tabindex="0"><img src="images/cheese-baked-rice.jpg" alt="" width="900" height="900" loading="lazy" /><p class="fact">Hong Kong’s answer to a Western casserole: rice below, chop on top, cheese over everything.</p></div><h4>Baked Cheese Rice, Pork or Chicken Chop</h4><p lang="zh">芝士烧汁焗猪扒饭</p></li>
+        <li><div class="photo" tabindex="0"><img src="images/beef-hor-fun.jpg" alt="" width="900" height="900" loading="lazy" /><p class="fact">Hor fun is named after Shahe, the town in Guangzhou where the noodle comes from.</p></div><h4>Chatterbox <span style="white-space: nowrap">Wok-Fried</span> Beef Hor Fun</h4><p lang="zh">士啡干炒牛河</p></li>
+        <li><div class="photo" tabindex="0"><img src="images/hot-sour-noodles.jpg" alt="" width="900" height="900" loading="lazy" /><p class="fact">These rice noodles come from Yunnan. They caught on in Hong Kong from the 1990s.</p></div><h4>Hot &amp; Sour Rice Noodle Soup with Braised Beef Brisket</h4><p lang="zh">牛腩酸辣米线</p></li>
+        <li><div class="photo" tabindex="0"><img src="images/pork-chop-rice.jpg" alt="" width="900" height="900" loading="lazy" /><p class="fact">Hong Kong calls this dip tau fan, “plate rice”. It was street-stall food at the dai pai dong.</p></div><h4>Pork Chop in House Sauce, Rice &amp; Fried Egg</h4><p lang="zh">柳汁猪扒饭</p></li>
+        <li><div class="photo" tabindex="0"><img src="images/yang-zhou-fried-rice.jpg" alt="" width="900" height="900" loading="lazy" /><p class="fact">Maybe not from Yangzhou at all. One story credits an official who used to run the city.</p></div><h4>Yangzhou Fried Rice</h4><p lang="zh">扬州炒饭</p></li>
+        <li><div class="photo" tabindex="0"><img src="images/singapore-vermicelli.jpg" alt="" width="900" height="900" loading="lazy" /><p class="fact">Not from Singapore! Hong Kong cooks came up with it in the 1950s or 60s.</p></div><h4>Singapore Curry Rice Vermicelli</h4><p lang="zh">星洲炒米粉</p></li>
       </ul>
 
       <h3>Toast, buns &amp; drinks</h3>
       <ul class="grid">
-        <li><img src="images/french-toast.jpg" alt="" width="900" height="900" loading="lazy" /><h4>Hong Kong French Toast</h4><p lang="zh">鮮牛油西多士</p></li>
-        <li><img src="images/condensed-milk-bun.jpg" alt="" width="900" height="900" loading="lazy" /><h4>Toasted Bun with Butter &amp; Condensed Milk</h4><p lang="zh">奶油猪仔包</p></li>
-        <li><img src="images/pork-chop-bun.jpg" alt="" width="900" height="900" loading="lazy" /><h4>Macanese Pork Chop Bun</h4><p lang="zh">澳门猪扒包</p></li>
-        <li><img src="images/milk-tea-hot.jpg" alt="" width="900" height="900" loading="lazy" /><h4>Hong Kong Milk Tea</h4><p lang="zh">港式奶茶</p></li>
-        <li><img src="images/milk-tea-iced.jpg" alt="" width="900" height="900" loading="lazy" /><h4>Iced Hong Kong Milk Tea</h4><p lang="zh">凍奶茶</p></li>
-        <li><img src="images/red-bean-ice.jpg" alt="" width="900" height="900" loading="lazy" /><h4>Red Bean Ice with Milk</h4><p lang="zh">天津紅豆冰</p></li>
+        <li><div class="photo" tabindex="0"><img src="images/french-toast.jpg" alt="" width="900" height="900" loading="lazy" /><p class="fact">The Chinese name just means “Western toast”. Hong Kong’s local cafés took it up in the 1950s.</p></div><h4>Hong Kong French Toast</h4><p lang="zh">鮮牛油西多士</p></li>
+        <li><div class="photo" tabindex="0"><img src="images/condensed-milk-bun.jpg" alt="" width="900" height="900" loading="lazy" /><p class="fact">Cantonese speakers call this roll a “piggy bun”. No pork inside, just Portuguese roots.</p></div><h4>Toasted Bun with Butter &amp; Condensed Milk</h4><p lang="zh">奶油猪仔包</p></li>
+        <li><div class="photo" tabindex="0"><img src="images/pork-chop-bun.jpg" alt="" width="900" height="900" loading="lazy" /><p class="fact">From Macau. The story goes that Portuguese regulars asked a Taipa café to put pork in its buns.</p></div><h4>Macanese Pork Chop Bun</h4><p lang="zh">澳门猪扒包</p></li>
+        <li><div class="photo" tabindex="0"><img src="images/milk-tea-hot.jpg" alt="" width="900" height="900" loading="lazy" /><p class="fact">Nicknamed “silk stocking” tea, because the tea-stained cloth filter looked like one.</p></div><h4>Hong Kong Milk Tea</h4><p lang="zh">港式奶茶</p></li>
+        <li><div class="photo" tabindex="0"><img src="images/milk-tea-iced.jpg" alt="" width="900" height="900" loading="lazy" /><p class="fact">A British habit, remade in Hong Kong: strong Ceylon tea with evaporated milk, not fresh.</p></div><h4>Iced Hong Kong Milk Tea</h4><p lang="zh">凍奶茶</p></li>
+        <li><div class="photo" tabindex="0"><img src="images/red-bean-ice.jpg" alt="" width="900" height="900" loading="lazy" /><p class="fact">A 1970s Hong Kong cooler, from when few homes had a fridge but the cafés had ice.</p></div><h4>Red Bean Ice with Milk</h4><p lang="zh">天津紅豆冰</p></li>
       </ul>
       <p class="note"><span lang="zh">圖片僅供參考</span> · Photos for illustration only</p>
     </section>
@@ -136,5 +182,188 @@
   </main>
 
   <footer><span>© 2027 Chatterbox HK</span><span>Bangsar, Kuala Lumpur</span></footer>
+  <script>
+    (() => {
+      const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const scrollMode = matchMedia("(hover: none), (max-width: 760px)");
+      const photos = [...document.querySelectorAll(".photo")];
+      const clamp = (n, a = 0, b = 1) => Math.min(b, Math.max(a, n));
+      const ease = n => n * n * (3 - 2 * n);
+
+      // Origin stories arrive word by word
+      document.querySelectorAll(".fact").forEach(f => {
+        f.innerHTML = f.textContent.split(" ").map((w, i) => `<span style="--i:${i}">${w}</span>`).join(" ");
+      });
+
+      // Combos unfold and dishes tip up as they scroll into view
+      const movers = calm ? [] : [...document.querySelectorAll(".pairs li, .grid li")].map(el => ({ el, now: 0, goal: 0 }));
+      let docTop = [];
+      const measure = () => {
+        movers.forEach(m => { m.top = m.el.offsetTop; m.left = m.el.offsetLeft / innerWidth; });
+        docTop = photos.map(p => ({ p, top: p.parentElement.offsetTop, bottom: p.parentElement.offsetTop + p.parentElement.offsetHeight }));
+      };
+
+      // The burger is made of particles: it builds itself, scatters as you scroll, and parts around the mouse
+      const shot = document.querySelector(".shot"), stage = document.querySelector(".stage"), bun = document.querySelector(".hero-photo");
+      const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d");
+      let dots = [], step = 6, W = 0, H = 0, scatter = 0, scatterGoal = 0, intro = null, painted = "";
+      const lens = { x: 0, y: 0, gx: 0, gy: 0, s: 0, goal: 0 };
+      const red = getComputedStyle(document.documentElement).getPropertyValue("--red").trim();
+      const build = () => {
+        W = stage.offsetWidth; H = stage.offsetHeight;
+        if (!W || !H) return false;
+        const dpr = Math.min(2, devicePixelRatio || 1);
+        canvas.width = W * dpr; canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        step = Math.max(4, Math.sqrt(W * H / 13000));
+        const cols = Math.ceil(W / step), rows = Math.ceil(H / step);
+        const small = document.createElement("canvas"); small.width = cols; small.height = rows;
+        const sc = small.getContext("2d", { willReadFrequently: true });
+        const k = Math.max(cols / bun.naturalWidth, rows / bun.naturalHeight);
+        const w = bun.naturalWidth * k, h = bun.naturalHeight * k;
+        sc.imageSmoothingQuality = "high";
+        sc.drawImage(bun, (cols - w) / 2, (rows - h) / 2, w, h);
+        const px = sc.getImageData(0, 0, cols, rows).data;
+        dots = [];
+        for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+          const i = (y * cols + x) * 4, r = px[i], g = px[i + 1], b = px[i + 2];
+          if (r - b < 26 && r + g + b > 590) continue; // skip the plain background
+          const a = Math.random() * 6.283, far = 0.25 + Math.random() * 0.75;
+          dots.push({ x: x * step, y: y * step, dx: Math.cos(a) * far * W * 0.55, dy: Math.sin(a) * far * H * 0.4 - H * 0.12, late: Math.random(), c: Math.random() < 0.05 ? red : `rgb(${r},${g},${b})`, home: `rgb(${r},${g},${b})`, wob: a });
+        }
+        painted = "";
+        return true;
+      };
+      const draw = time => {
+        const key = scatter === 0 && lens.s === 0 ? "still" : scatter === 1 ? "gone" : "";
+        if (key && key === painted) return;
+        painted = key;
+        ctx.clearRect(0, 0, W, H);
+        bun.style.opacity = 1 - clamp(scatter / 0.12);
+        const R = Math.min(W, H) * 0.3, hole = R * lens.s;
+        bun.style.maskImage = bun.style.webkitMaskImage = hole > 1 ? `radial-gradient(circle at ${lens.x}px ${lens.y}px, transparent ${hole * 0.72}px, #000 ${hole}px)` : "";
+        if (key) return;
+        for (const d of dots) {
+          let x = d.x, y = d.y, size = step + 0.4, alpha = 1;
+          if (scatter > 0) {
+            const k = ease(clamp(scatter * 1.7 - d.late * 0.7)), turn = k * 0.9;
+            const cx = x - W / 2, cy = y - H / 2;
+            x = W / 2 + cx * Math.cos(turn) - cy * Math.sin(turn) + d.dx * k;
+            y = H / 2 + cx * Math.sin(turn) + cy * Math.cos(turn) + d.dy * k;
+            size *= 1 - k * 0.55; alpha = 1 - k * k;
+            if (alpha < 0.02) continue;
+            ctx.fillStyle = k > 0.08 ? d.c : d.home;
+          } else {
+            const ox = x - lens.x, oy = y - lens.y, far = Math.hypot(ox, oy);
+            if (far > hole) continue;
+            const f = (1 - far / hole) * lens.s, push = Math.sin(far / hole * Math.PI) * lens.s * R * 0.13;
+            x += ox / (far || 1) * push + Math.sin(time / 420 + d.wob) * 7 * f;
+            y += oy / (far || 1) * push + Math.cos(time / 420 + d.wob) * 7 * f;
+            size *= 1 - f * 0.4;
+            ctx.fillStyle = f > 0.1 ? d.c : d.home;
+          }
+          ctx.globalAlpha = alpha;
+          ctx.fillRect(x, y, size, size);
+        }
+        ctx.globalAlpha = 1;
+      };
+
+      let running = false, last = 0;
+      const frame = time => {
+        const dt = clamp((time - last) / 16.7, 0.5, 4); last = time;
+        const y = scrollY, vh = innerHeight;
+        let busy = false;
+        const glide = (now, goal, speed) => {
+          const next = now + (goal - now) * (1 - Math.pow(1 - speed, dt));
+          if (Math.abs(goal - next) < 0.002) return goal;
+          busy = true; return next;
+        };
+        movers.forEach(m => {
+          m.goal = ease(clamp((y + vh - m.top) / (vh * 0.5) - m.left * 0.3));
+          const next = glide(m.now, m.goal, 0.14);
+          if (next !== m.now || !m.set) { m.now = next; m.set = true; m.el.style.setProperty("--p", next.toFixed(4)); m.el.classList.toggle("flat", next === 1); }
+        });
+
+        if (dots.length) {
+          const start = shot.offsetTop, tall = shot.offsetHeight;
+          scatterGoal = clamp((y - start - tall * 0.12) / (tall * 0.62));
+          if (start > 0) scatterGoal = clamp((y - start * 0.55) / (tall * 1.1));
+          if (intro !== null) {
+            const t = clamp((time - intro) / 1900);
+            scatter = Math.max(1 - t, scatterGoal);
+            if (t === 1) intro = null;
+            busy = true;
+          } else scatter = glide(scatter, scatterGoal, 0.18);
+          lens.x = glide(lens.x, lens.gx, 0.16); lens.y = glide(lens.y, lens.gy, 0.16);
+          lens.s = glide(lens.s, scatter > 0 ? 0 : lens.goal, 0.1);
+          if (lens.s > 0) busy = true;
+          draw(time);
+        }
+
+        // Phones: the dish at the middle of the screen shows its story, left then right
+        if (scrollMode.matches) {
+          const line = y + vh * 0.5;
+          const row = docTop.filter(d => d.top <= line && d.bottom > line);
+          const current = row.length ? row[Math.min(row.length - 1, Math.floor((line - row[0].top) / (row[0].bottom - row[0].top) * row.length))].p : null;
+          if (y !== frame.y) photos.forEach(p => p.classList.toggle("on", p === current));
+        } else if (y !== frame.y) photos.forEach(p => p.classList.remove("on"));
+        frame.y = y;
+
+        if (busy) requestAnimationFrame(frame); else running = false;
+      };
+      const wake = () => { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } };
+
+      // Tap a dish to show its story straight away
+      photos.forEach(p => p.addEventListener("click", () => {
+        if (scrollMode.matches) photos.forEach(q => q.classList.toggle("on", q === p));
+      }));
+
+      if (!calm && ctx) {
+        const startBurger = () => {
+          try { if (!build()) throw 0; } catch { dots = []; bun.style.opacity = 1; return; }
+          stage.append(canvas);
+          if (performance.now() < 4000) { intro = performance.now(); scatter = 1; }
+          else bun.style.opacity = 1;
+          wake();
+        };
+        if (bun.complete && bun.naturalWidth) startBurger();
+        else {
+          bun.style.opacity = 0;
+          bun.addEventListener("load", startBurger, { once: true });
+          setTimeout(() => { if (!dots.length) bun.style.opacity = 1; }, 4000);
+        }
+        const aim = e => {
+          const r = canvas.getBoundingClientRect();
+          lens.gx = (e.clientX - r.left) / r.width * W; lens.gy = (e.clientY - r.top) / r.height * H;
+          if (lens.s === 0) { lens.x = lens.gx; lens.y = lens.gy; }
+        };
+        let letGo;
+        shot.addEventListener("pointermove", e => { if (e.pointerType === "mouse") { aim(e); lens.goal = 1; wake(); } });
+        shot.addEventListener("pointerleave", () => { lens.goal = 0; wake(); });
+        shot.addEventListener("click", e => { aim(e); lens.goal = 1; wake(); clearTimeout(letGo); if (scrollMode.matches) letGo = setTimeout(() => { lens.goal = 0; wake(); }, 900); });
+
+        // Mouse: dishes lean towards the pointer and catch the light
+        photos.forEach(p => {
+          p.addEventListener("pointermove", e => {
+            if (e.pointerType !== "mouse" || scrollMode.matches) return;
+            const r = p.parentElement.getBoundingClientRect(), x = clamp((e.clientX - r.left) / p.offsetWidth), y = clamp((e.clientY - r.top) / p.offsetHeight);
+            p.style.setProperty("--ry", (x - 0.5) * 18 + "deg"); p.style.setProperty("--rx", (0.5 - y) * 18 + "deg");
+            p.style.setProperty("--mx", x * 100 + "%"); p.style.setProperty("--my", y * 100 + "%");
+          });
+          p.addEventListener("pointerleave", () => { p.style.removeProperty("--rx"); p.style.removeProperty("--ry"); });
+        });
+      }
+
+      const relayout = () => {
+        measure();
+        if (dots.length && (stage.offsetWidth !== W || stage.offsetHeight !== H)) { try { build(); } catch {} }
+        wake();
+      };
+      measure(); wake();
+      addEventListener("scroll", wake, { passive: true });
+      addEventListener("resize", relayout);
+      if ("ResizeObserver" in window) new ResizeObserver(relayout).observe(document.body);
+    })();
+  </script>
 </body>
 </html>
