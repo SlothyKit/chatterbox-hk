@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Menu — Chatterbox HK, Bangsar</title>
+  <meta name="description" content="The full Chatterbox HK menu with prices: claypots, wok dishes, rice, noodles, toast, buns and Hong Kong milk tea." />
+  <meta name="theme-color" content="#F9F8F2" />
+  <meta property="og:title" content="Chatterbox HK menu" />
+  <meta property="og:description" content="Claypots, rice, noodles, toast and Hong Kong milk tea in Bangsar, Kuala Lumpur." />
+  <meta property="og:image" content="https://chatterboxhk.com/images/hero.jpg" />
+  <link rel="canonical" href="https://chatterboxhk.com/menu.html" />
+  <link rel="icon" href="images/seal.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root { color-scheme: light; --paper: #F9F8F2; --ink: #1B1916; --green: #2B4B3E; --soft: #6A675E; --line: #D6D4CB; --red: #EE3D2A; --glide: cubic-bezier(.16, 1, .3, 1); --gutter: clamp(20px, 4.5vw, 72px); }
+    * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+    html { scroll-behavior: smooth; }
+    body { font: 400 17px/1.5 "Instrument Sans", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; background: var(--paper); color: var(--ink); -webkit-font-smoothing: antialiased; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+
+    .top { padding: clamp(28px, 4vw, 48px) var(--gutter) clamp(28px, 4vw, 48px); }
+    .top img { width: 200px; height: auto; }
+    .top a { display: inline-block; }
+    h1 { font-size: clamp(44px, 7vw, 88px); font-weight: 500; line-height: 1; letter-spacing: -.035em; margin-top: clamp(36px, 6vw, 80px); }
+    .top p { color: var(--soft); font-size: 19px; margin-top: 16px; max-width: 34em; }
+
+    /* Section links stay at the top while you scroll */
+    .jump { position: sticky; top: 0; z-index: 5; background: var(--paper); border-block: 1px solid var(--line); display: flex; overflow-x: auto; scrollbar-width: none; padding: 0 calc(var(--gutter) - 12px); }
+    .jump::-webkit-scrollbar { display: none; }
+    .jump a { flex: none; display: flex; align-items: center; min-height: 52px; padding: 0 12px; color: var(--soft); font-weight: 500; text-decoration: none; box-shadow: inset 0 0 0 var(--red); transition: color .2s, box-shadow .2s; }
+    .jump a:hover { color: var(--ink); }
+    .jump a[aria-current] { color: var(--ink); box-shadow: inset 0 -3px 0 var(--red); }
+    .jump a:focus-visible { outline-offset: -3px; }
+
+    .part { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 24px clamp(32px, 6vw, 96px); padding: clamp(48px, 6vw, 88px) var(--gutter); scroll-margin-top: 52px; }
+    .part + .part { border-top: 1px solid var(--line); }
+    .part header { align-self: start; position: sticky; top: 92px; }
+    h2 { font-size: clamp(32px, 3.6vw, 48px); font-weight: 500; line-height: 1.05; letter-spacing: -.03em; }
+    .part header p { color: var(--soft); font-size: 19px; margin-top: 6px; }
+    .part header img { width: 100%; height: auto; max-width: 300px; margin-top: 24px; }
+    h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; font-size: 20px; font-weight: 500; letter-spacing: -.01em; color: var(--green); padding-bottom: 10px; }
+    h3 span { color: var(--soft); font-size: 16px; font-weight: 400; letter-spacing: 0; }
+    ul + h3 { margin-top: 44px; }
+    ul { list-style: none; border-top: 1px solid var(--line); }
+    li { display: grid; grid-template-columns: 2.4em minmax(0, 1fr) auto; gap: 0 12px; padding: 14px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+    .no { color: var(--soft); font-size: 15px; line-height: 1.7; }
+    .name { font-weight: 600; line-height: 1.35; text-wrap: pretty; }
+    .more { color: var(--soft); font-size: 16px; }
+    .spicy { color: #B92A1B; }
+    .price { display: flex; font-weight: 600; text-align: right; }
+    .price span { width: 3.6em; }
+    .heads { padding: 8px 0; color: var(--soft); font-size: 15px; }
+    .heads .price { font-weight: 400; }
+
+    footer { border-top: 1px solid var(--line); color: var(--soft); padding: 28px var(--gutter); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-size: 15px; }
+
+    @media (max-width: 760px) {
+      .top img { width: 160px; }
+      .part { grid-template-columns: 1fr; }
+      .part header { position: static; }
+      .part header img { display: none; }
+      li { grid-template-columns: 2em minmax(0, 1fr) auto; gap: 0 8px; }
+      .price span { width: 3em; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+    @media print { .jump { display: none; } .part header { position: static; } }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a href="./"><img src="images/logo.png" alt="Chatterbox HK home" /></a>
+    <h1>Menu</h1>
+    <p>Prices in Ringgit, before 16% SST and service charge.</p>
+  </header>
+  <nav class="jump" aria-label="Menu sections"></nav>
+  <main><noscript><p style="padding: 40px var(--gutter)">Please turn on JavaScript to see the menu, or call us on 011-2800 8833.</p></noscript></main>
+  <footer><span><a href="./">Back to the home page</a></span><span>Photos for illustration only</span></footer>
+
+  <!-- The dishes and prices are in menu.js -->
+  <script src="menu.js?v=1"></script>
+  <script>
+    (() => {
+      const make = (tag, props = {}, ...kids) => { const el = Object.assign(document.createElement(tag), props); el.append(...kids.filter(Boolean)); return el; };
+      const main = document.querySelector("main"), nav = document.querySelector(".jump");
+      const slug = s => s.toLowerCase().replace(/[^a-z]+/g, "-");
+
+      CHATTERBOX.sections.forEach(s => {
+        const body = make("div");
+        let list;
+        const start = (twoPrices) => {
+          list = make("ul"); body.append(list);
+          if (twoPrices) list.append(make("li", { className: "heads" }, make("span"), make("span"), make("span", { className: "price" }, make("span", { textContent: "Hot" }), make("span", { textContent: "Iced" }))));
+        };
+        s.rows.forEach((r, n) => {
+          if (r.heading) {
+            body.append(make("h3", { textContent: r.heading }, make("span", { lang: "zh", textContent: r.zh }), r.note && make("span", { textContent: r.note })));
+            start(!!(s.rows[n + 1] || {}).iced);
+            return;
+          }
+          if (!list) start(!!r.iced);
+          const more = make("p", { className: "more" }, make("span", { lang: "zh", textContent: r.zh }));
+          if (r.tags.includes("spicy")) more.append(" · ", make("span", { className: "spicy", textContent: "Spicy" }));
+          if (r.tags.includes("pick")) more.append(" · Chef’s pick");
+          const price = r.iced
+            ? make("span", { className: "price" }, make("span", { textContent: r.hot === "-" ? "–" : r.hot }), make("span", { textContent: r.iced }))
+            : make("span", { className: "price", textContent: r.hot });
+          list.append(make("li", {}, make("span", { className: "no", textContent: r.no }),
+            make("div", {}, make("p", { className: "name", textContent: r.name }), more, r.note && make("p", { className: "more", textContent: r.note })), price));
+        });
+        const id = slug(s.name);
+        main.append(make("section", { className: "part", id }, make("header", {}, make("h2", { textContent: s.name }), make("p", { lang: "zh", textContent: s.zh }), s.photo && make("img", { src: `images/${s.photo}.jpg`, alt: "", width: 900, height: 900, loading: "lazy" })), body));
+        nav.append(make("a", { href: "#" + id, textContent: s.name }));
+      });
+
+      // Underline the section you're reading
+      const parts = [...document.querySelectorAll(".part")], links = [...nav.children];
+      let now;
+      const mark = () => {
+        let i = parts.findLastIndex ? parts.findLastIndex(p => p.getBoundingClientRect().top <= 140) : -1;
+        if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = parts.length - 1;
+        if (i === now) return;
+        now = i;
+        links.forEach((a, n) => n === i ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+        if (links[i]) nav.scrollLeft = links[i].offsetLeft - nav.clientWidth / 2 + links[i].offsetWidth / 2;
+      };
+      addEventListener("scroll", mark, { passive: true }); mark();
+      // The sections are built by script, so go to a linked one (menu.html#noodles) now
+      if (location.hash) { const to = document.getElementById(location.hash.slice(1)); if (to) to.scrollIntoView(); }
+    })();
+  </script>
+  <script src="chat.js?v=2" defer></script>
+</body>
+</html>
