@@ -20,10 +20,10 @@ window.CHATTERBOX = {
   //   The chat uses this for "no meat", "no pork" and "with veggies". A dish with ? is never suggested as meat-free.
   // A line starting with # is a small heading: # English | Chinese | note
   menu: [
-    { name: "Starters", zh: "小食", items: `
+    { name: "Starters", zh: "小食", photo: "pork-belly-bao", items: `
       2|Crispy Ham & Cheese Rolls, three pieces|火腿芝士卷|14.50|pick|pork
       3|Golden Fried Wontons, six pieces|炸云吞|14.50||?
-      4|Braised Pork Belly Bao, three pieces|东坡肉刈包|20.50||pork
+      4|Braised Pork Belly Bao, three pieces|东坡肉刈包|20.50||pork|pork-belly-bao
       5|Spiced Crispy Chicken Wings|香辣炸鸡翼|21.50|spicy|chicken` },
     { name: "Claypots", zh: "煲仔 · 招牌", photo: "jay-jay-chicken", items: `
       11|Curry Fish Head Claypot|咖喱鱼头煲|66.80|pick spicy|fish veg|curry-fish-head
@@ -85,9 +85,9 @@ window.CHATTERBOX = {
       94|Tuna Thick Toast|吞拿鱼厚多士|14.50||fish
       95|Club Sandwich|公司三文治|16.50|pick|?
       96|Macau Pork Chop Bun|澳门猪扒包|16.50|pick|pork|pork-chop-bun` },
-    { name: "Desserts", zh: "甜品", items: `
+    { name: "Desserts", zh: "甜品", photo: "sweet-soup", items: `
       701|Osmanthus Jelly|桂花糕|11.80||?
-      702|House Sweet Soup of the Day|是日私房糖水|11.80||?` },
+      702|House Sweet Soup of the Day|是日私房糖水|11.80||?|sweet-soup` },
     { name: "Drinks", zh: "冷熱飲", photo: "milk-tea-iced", items: `
       # Hot & cold|冷熱飲
       301|Hong Kong Milk Tea|港式奶茶|8.50/9.00|pick||milk-tea-hot

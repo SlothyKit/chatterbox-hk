@@ -67,8 +67,10 @@
       .tabs { justify-content: space-between; gap: 12px; }
       .tabs a { font-size: 15px; }
       .part { grid-template-columns: 1fr; }
-      .part header { position: static; }
-      .part header img { display: none; }
+      .part header { position: static; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 16px; }
+      .part header img { width: 112px; margin: 0; grid-area: 1 / 2 / 3; }
+      .part header h2 { align-self: end; }
+      .part header p { align-self: start; }
       li { grid-template-columns: 2em minmax(0, 1fr) auto; gap: 0 8px; }
       .price span { width: 3em; }
     }
@@ -92,7 +94,7 @@
   <footer><span><a href="./">Back to the home page</a></span><span>Photos for illustration only</span></footer>
 
   <!-- The dishes and prices are in menu.js -->
-  <script src="menu.js?v=2"></script>
+  <script src="menu.js?v=3"></script>
   <script>
     (() => {
       const make = (tag, props = {}, ...kids) => { const el = Object.assign(document.createElement(tag), props); el.append(...kids.filter(Boolean)); return el; };
