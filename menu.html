@@ -23,6 +23,9 @@
     a { color: inherit; }
     :focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
 
+    .tabs { display: flex; gap: clamp(18px, 3vw, 40px); padding: 0 var(--gutter); border-bottom: 1px solid var(--line); }
+    .tabs a { display: flex; align-items: center; min-height: 56px; color: var(--soft); font-weight: 500; white-space: nowrap; text-decoration: none; transition: color .2s; }
+    .tabs a:hover { color: var(--ink); }
     .top { padding: clamp(28px, 4vw, 48px) var(--gutter) clamp(28px, 4vw, 48px); }
     .top img { width: 200px; height: auto; }
     .top a { display: inline-block; }
@@ -61,6 +64,8 @@
 
     @media (max-width: 760px) {
       .top img { width: 160px; }
+      .tabs { justify-content: space-between; gap: 12px; }
+      .tabs a { font-size: 15px; }
       .part { grid-template-columns: 1fr; }
       .part header { position: static; }
       .part header img { display: none; }
@@ -72,6 +77,11 @@
   </style>
 </head>
 <body>
+  <nav class="tabs" aria-label="Main">
+    <a href="./#dishes">Signature dishes</a>
+    <a href="combos.html">Combos</a>
+    <a href="specials.html">Weekly specials</a>
+  </nav>
   <header class="top">
     <a href="./"><img src="images/logo.png" alt="Chatterbox HK home" /></a>
     <h1>Menu</h1>
@@ -133,6 +143,6 @@
       if (location.hash) { const to = document.getElementById(location.hash.slice(1)); if (to) to.scrollIntoView(); }
     })();
   </script>
-  <script src="chat.js?v=3" defer></script>
+  <script src="chat.js?v=4" defer></script>
 </body>
 </html>

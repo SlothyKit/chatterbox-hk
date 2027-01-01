@@ -149,6 +149,7 @@
     [/\b(wifi|wi-fi|toilet|restroom|wheelchair|lift|elevator|high ?chair|baby chair|kids?|pets?|dogs?|plugs?|sockets?|aircon|birthday|corkage|payment|pay|card|cash|visa|tng|touch n go|qr|student|discount|promo\w*|jobs?|hiring|vacanc\w*)\b/, () => ({ text: "I don’t have the answer to that one. Our staff will know.", links: [call, insta] })],
     [/\b(phone|call|contact|number|whatsapp|telefon|speak to|talk to)\b|電話|电话/, () => ({ text: `Our number is ${CAFE.phone}.`, links: [call] })],
     [/\b(instagram|insta|ig|social)\b/, () => ({ text: "We’re @chatterbox_malaysia. Seasonal specials and events go up there.", links: [insta] })],
+    [/\b(specials?|this week|weekly)\b|特價|特价|特色/, () => ({ text: "This week’s specials have their own page.", links: [{ text: "Weekly specials", href: "specials.html" }], chips: ["What’s good here?"] })],
     [/\breviews?\b/, () => ({ text: "Enjoyed your meal? We’d love a Google review.", links: [{ text: "Leave a review", href: CAFE.review }] })],
     [/\b(sst|tax|service charge)\b/, () => ({ text: "Menu prices are before 16% SST and service charge, which are added to the bill." })],
     [/\b(are you (an? )?(ai|bot|robot|human|real)|chatgpt|who are you)\b/, () => ({ text: "I’m a simple helper, not an AI or a person. I look up our menu and opening hours.", chips: START })]
@@ -206,11 +207,11 @@
     if (/\b(for (two|2)|couple|date|with (a )?friends?|family|group|shar(e|ing)|for (3|4|5|6|three|four|five|six))\b/.test(t)) {
       return { text: "This one’s made for sharing. Add steamed rice and greens, and more dishes for a bigger group.", combos: [combo(3)], chips: ["Greens", "Drinks"] };
     }
-    if (/\b(combos?|sets?|pair\w*|goes? with|go well)\b/.test(t)) return { text: "These go well together:", combos: COMBOS.map((c, n) => combo(n)) };
+    if (/\b(combos?|sets?|pair\w*|goes? with|go well)\b/.test(t)) return { text: "These go nicely together, if you’d like some ideas:", combos: COMBOS.map((c, n) => combo(n)) };
     if (/\b(whats good|what is good|recommend\w*|suggest\w*|popular|best ?sellers?|favou?rites?|must[- ]try|chefs? picks?|special(s|ty|ties)?|what should i|sedap|hungry)\b|推薦|推荐|招牌/.test(t) || (/\b(best|good)\b/.test(t) && (cat.length || !words(raw).some(known)))) {
       const pick = cat.length ? pool.filter(i => inCat(i, cat) && has(i, "pick")) : [];
       if (pick.length) return list("Our chef’s picks:", pick);
-      return { text: "First time? Start with one of these:", combos: [combo(0), combo(2), combo(3)], chips: ["Chef’s picks: noodles", "Chef’s picks: rice", "Surprise me"] };
+      return list("Start with our signature dishes:", dishes.filter(i => i.photo && has(i, "pick") && i.cat !== "Drinks").slice(0, 6), ["Combo ideas", "Surprise me", "See the menu"]);
     }
 
     if (/\bmenu\b|菜單|菜单/.test(t) && !cat.length) return { text: "What are you in the mood for?", links: [FULL], chips: DATA.sections.map(s => s.name).filter(n => n !== "To add") };
