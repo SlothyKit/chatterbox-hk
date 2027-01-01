@@ -4,104 +4,137 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Chatterbox HK — Bangsar, Kuala Lumpur</title>
+  <meta name="description" content="Hong Kong-style café on Jalan Telawi 1, Bangsar. Open daily, 10:30 AM to 10:00 PM." />
+  <meta name="theme-color" content="#F9F8F2" />
+  <meta property="og:title" content="Chatterbox HK" />
+  <meta property="og:description" content="Hong Kong-style café in Bangsar, Kuala Lumpur. Open daily, 10:30 AM to 10:00 PM." />
+  <meta property="og:image" content="https://slothykit.github.io/chatterbox-hk/images/hero.jpg" />
+  <link rel="icon" href="images/seal.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #FAF8F3;
-      color: #2B241D;
-      line-height: 1.6;
-      padding: 24px 16px;
+    :root { color-scheme: light; /* colours from the printed menu */ --paper: #F9F8F2; --ink: #1B1916; --green: #2B4B3E; --soft: #6A675E; --line: #D6D4CB; --gutter: clamp(20px, 4.5vw, 72px); }
+    * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+    html { scroll-behavior: smooth; }
+    body { font: 400 17px/1.5 "Instrument Sans", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; background: var(--paper); color: var(--ink); -webkit-font-smoothing: antialiased; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+
+    /* Opening screen */
+    .hero { display: grid; grid-template-columns: 1fr 1fr; min-height: min(100svh, 860px); }
+    .intro { display: flex; flex-direction: column; justify-content: space-between; gap: 56px; padding: clamp(28px, 4.5vw, 64px) var(--gutter); }
+    .logo { width: min(100%, 440px); height: auto; }
+    .intro p { font-size: clamp(24px, 2.5vw, 36px); line-height: 1.2; letter-spacing: -0.015em; max-width: 15em; text-wrap: balance; }
+    .hero-photo { width: 100%; height: 100%; object-fit: cover; }
+    .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn { display: inline-flex; align-items: center; min-height: 52px; padding: 0 24px; border-radius: 99px; font-weight: 600; text-decoration: none; transition: background .2s, color .2s; }
+    .btn-solid { background: var(--ink); color: var(--paper); }
+    .btn-solid:hover { background: var(--green); }
+    .btn-line { box-shadow: inset 0 0 0 1px #A9A69B; }
+    .btn-line:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+
+    /* Dishes */
+    .dishes, .visit { padding: clamp(56px, 8vw, 120px) var(--gutter); }
+    h2 { font-size: clamp(32px, 4vw, 52px); font-weight: 500; line-height: 1.05; letter-spacing: -0.03em; }
+    .dishes h3 { font-size: clamp(20px, 2vw, 26px); font-weight: 500; letter-spacing: -0.015em; color: var(--green); margin-top: clamp(44px, 6vw, 88px); }
+    .dishes h2 + h3 { margin-top: clamp(28px, 3.5vw, 48px); }
+    .grid { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(28px, 3.2vw, 48px) clamp(12px, 1.6vw, 24px); margin-top: 20px; }
+    .grid img { width: 100%; height: auto; background: #F1EFEA; }
+    .grid h4 { font-size: 18px; font-weight: 600; line-height: 1.3; margin-top: 14px; text-wrap: balance; }
+    .grid p { color: var(--soft); font-size: 16px; margin-top: 2px; }
+
+    .note { color: var(--soft); font-size: 15px; margin-top: clamp(32px, 4vw, 56px); }
+
+    /* Visit */
+    .visit { border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; gap: 40px clamp(32px, 6vw, 96px); }
+    dl > div { padding: 20px 0; border-bottom: 1px solid var(--line); }
+    dl > div:first-child { padding-top: 0; }
+    dt { color: var(--soft); font-size: 15px; }
+    dd { font-size: clamp(20px, 2vw, 26px); line-height: 1.3; letter-spacing: -0.01em; margin-top: 4px; }
+    dd a { text-decoration-thickness: 1px; text-underline-offset: 5px; text-decoration-color: #A9A69B; }
+    dd a:hover { color: var(--green); text-decoration-color: currentColor; }
+    .notice { margin-top: 20px; color: var(--soft); max-width: 24em; }
+
+    footer { border-top: 1px solid var(--line); color: var(--soft); padding: 28px var(--gutter); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-size: 15px; }
+
+    @media (max-width: 760px) {
+      .hero { grid-template-columns: 1fr; min-height: 0; }
+      .intro { gap: 32px; padding-block: 32px; }
+      .logo { width: min(78%, 320px); }
+      .hero-photo { aspect-ratio: 5 / 4; height: auto; }
+      .btn { flex: 1 1 auto; justify-content: center; }
+      .grid { grid-template-columns: 1fr 1fr; }
+      .grid h4 { font-size: 16px; }
+      .visit { grid-template-columns: 1fr; }
     }
-    .container { max-width: 720px; margin: 0 auto; }
-    header { text-align: center; padding: 24px 0 20px; border-bottom: 1px solid #E5DFD3; }
-    h1 { font-size: 2rem; letter-spacing: 0.02em; color: #1F4E3D; }
-    .subtitle { color: #6B6257; margin-top: 6px; font-size: 0.95rem; }
-    .card {
-      background: #FFFFFF;
-      border: 1px solid #E5DFD3;
-      border-radius: 12px;
-      padding: 20px;
-      margin-top: 20px;
-    }
-    .card h2 { font-size: 1.15rem; color: #1F4E3D; margin-bottom: 10px; }
-    .hours-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed #EAE4D9; }
-    .hours-row:last-child { border-bottom: none; }
-    .notice {
-      background: #FFF6E5;
-      border-left: 4px solid #D97706;
-      padding: 12px 14px;
-      border-radius: 6px;
-      margin-top: 12px;
-      font-size: 0.95rem;
-    }
-    .gallery {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 12px;
-      margin-top: 12px;
-    }
-    .photo-placeholder {
-      background: #F1ECE1;
-      border-radius: 8px;
-      aspect-ratio: 4 / 3;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #7A7063;
-      font-size: 0.85rem;
-      text-align: center;
-      padding: 12px;
-    }
-    .gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; }
-    .buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; justify-content: center; }
-    .btn {
-      display: inline-block;
-      padding: 10px 18px;
-      border-radius: 8px;
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 0.95rem;
-    }
-    .btn-primary { background: #1F4E3D; color: #FFFFFF; }
-    .btn-secondary { background: #EAE4D9; color: #2B241D; }
-    footer { text-align: center; color: #7A7063; font-size: 0.85rem; margin-top: 28px; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>Chatterbox HK</h1>
-      <p class="subtitle">Hong Kong-Style Café · 1st Floor, 1 Jalan Telawi 1, Bangsar, 59100 KL</p>
+  <header class="hero">
+    <div class="intro">
+      <h1><img class="logo" src="images/logo.png" alt="Chatterbox HK 港士港啡" /></h1>
+      <p>Hong Kong-style café, upstairs on Jalan Telawi 1, Bangsar.</p>
       <div class="buttons">
-        <a class="btn btn-primary" href="https://g.page/r/Cd-R9iiczRi1EAE/review" target="_blank" rel="noopener">Leave a Google Review</a>
-        <a class="btn btn-secondary" href="https://www.instagram.com/chatterbox_malaysia/" target="_blank" rel="noopener">@chatterbox_malaysia</a>
+        <a class="btn btn-solid" href="https://g.page/r/Cd-R9iiczRi1EAE/review" target="_blank" rel="noopener">Leave a Google review</a>
+        <a class="btn btn-line" href="https://www.instagram.com/chatterbox_malaysia/" target="_blank" rel="noopener">@chatterbox_malaysia</a>
       </div>
-    </header>
+    </div>
+    <img class="hero-photo" src="images/hero.jpg" alt="Macau-style pork chop bun on a white plate" />
+  </header>
 
-    <section class="card">
-      <h2>Opening Hours &amp; Updates</h2>
-      <div class="hours-row"><span>Monday – Sunday</span><strong>10:30 AM – 10:00 PM</strong></div>
-      <div class="hours-row"><span>Phone</span><strong>011-2800 8833</strong></div>
-      <!-- Edit this notice whenever you have holiday hours or special events -->
-      <div class="notice">
-        <strong>Special Notice:</strong> Open as usual! Follow us on Instagram for seasonal specials and event updates.
-      </div>
+  <main>
+    <section class="dishes">
+      <h2>Signature dishes</h2>
+      <!-- To swap a dish: put the photo in the images folder, then change the file name and text below -->
+      <h3>Claypots &amp; mains</h3>
+      <ul class="grid">
+        <li><img src="images/curry-fish-head.jpg" alt="" width="900" height="900" loading="lazy" /><h4>Claypot Curry Fish Head</h4><p lang="zh">咖喱鱼头煲</p></li>
+        <li><img src="images/jay-jay-chicken.jpg" alt="" width="900" height="900" loading="lazy" /><h4>Claypot “Jay Jay” Chicken</h4><p lang="zh">啫啫滑鸡煲</p></li>
+        <li><img src="images/ox-brisket.jpg" alt="" width="900" height="900" loading="lazy" /><h4>Claypot Braised Ox Brisket</h4><p lang="zh">萝卜牛腩煲</p></li>
+        <li><img src="images/sweet-sour-pork.jpg" alt="" width="900" height="900" loading="lazy" /><h4>Sweet &amp; Sour Pork</h4><p lang="zh">香脆咕噜肉</p></li>
+        <li><img src="images/salted-egg-squid.jpg" alt="" width="900" height="900" loading="lazy" /><h4>Salted Egg Squid</h4><p lang="zh">黄金鲜鱿</p></li>
+        <li><img src="images/xo-prawn.jpg" alt="" width="900" height="900" loading="lazy" /><h4>Prawn with XO Sauce</h4><p lang="zh">XO酱爆大虾</p></li>
+      </ul>
+
+      <h3>Rice &amp; noodles</h3>
+      <ul class="grid">
+        <li><img src="images/cheese-baked-rice.jpg" alt="" width="900" height="900" loading="lazy" /><h4>Cheese Baked Rice</h4><p lang="zh">芝士烧汁焗饭</p></li>
+        <li><img src="images/beef-hor-fun.jpg" alt="" width="900" height="900" loading="lazy" /><h4>Dry Fried Hor Fun with Beef</h4><p lang="zh">士啡干炒牛河</p></li>
+        <li><img src="images/hot-sour-noodles.jpg" alt="" width="900" height="900" loading="lazy" /><h4>Hot &amp; Sour Noodle Soup with Ox Brisket</h4><p lang="zh">牛腩酸辣米线</p></li>
+        <li><img src="images/pork-chop-rice.jpg" alt="" width="900" height="900" loading="lazy" /><h4>Pork Chop Rice with Sunny Side-Up</h4><p lang="zh">柳汁猪扒饭</p></li>
+        <li><img src="images/yang-zhou-fried-rice.jpg" alt="" width="900" height="900" loading="lazy" /><h4>Yang Zhou Fried Rice</h4><p lang="zh">扬州炒饭</p></li>
+        <li><img src="images/singapore-vermicelli.jpg" alt="" width="900" height="900" loading="lazy" /><h4>Singapore-Style Fried Vermicelli</h4><p lang="zh">星洲炒米粉</p></li>
+      </ul>
+
+      <h3>Toast, buns &amp; drinks</h3>
+      <ul class="grid">
+        <li><img src="images/french-toast.jpg" alt="" width="900" height="900" loading="lazy" /><h4>French Toast</h4><p lang="zh">鮮牛油西多士</p></li>
+        <li><img src="images/condensed-milk-bun.jpg" alt="" width="900" height="900" loading="lazy" /><h4>Condensed Milk &amp; Butter Bun</h4><p lang="zh">奶油猪仔包</p></li>
+        <li><img src="images/pork-chop-bun.jpg" alt="" width="900" height="900" loading="lazy" /><h4>Macau-Style Pork Chop Bun</h4><p lang="zh">澳门猪扒包</p></li>
+        <li><img src="images/milk-tea-hot.jpg" alt="" width="900" height="900" loading="lazy" /><h4>Hong Kong Milk Tea</h4><p lang="zh">港式奶茶</p></li>
+        <li><img src="images/milk-tea-iced.jpg" alt="" width="900" height="900" loading="lazy" /><h4>Iced Hong Kong Milk Tea</h4><p lang="zh">凍港式奶茶</p></li>
+        <li><img src="images/red-bean-ice.jpg" alt="" width="900" height="900" loading="lazy" /><h4>Red Bean &amp; Milk Ice Blended</h4><p lang="zh">天津紅豆冰</p></li>
+      </ul>
+      <p class="note"><span lang="zh">圖片僅供參考</span> · Photos for illustration only</p>
     </section>
 
-    <section class="card">
-      <h2>Signature Dishes</h2>
-      <div class="gallery">
-        <!-- Replace placeholders with <img src="dish1.jpg" alt="Dish name"> after uploading photos -->
-        <div class="photo-placeholder">Upload photo:<br />Hot &amp; Sour Soup with Fried Pig Cheek</div>
-        <div class="photo-placeholder">Upload photo:<br />Cheese Baked Rice</div>
-        <div class="photo-placeholder">Upload photo:<br />HK-Style Milk Tea &amp; Toast</div>
+    <section class="visit">
+      <div>
+        <h2>Open every day</h2>
+        <!-- Edit this notice whenever you have holiday hours or special events -->
+        <p class="notice">Open as usual! Follow us on Instagram for seasonal specials and event updates.</p>
       </div>
+      <dl>
+        <div><dt>Monday – Sunday</dt><dd>10:30 AM – 10:00 PM</dd></div>
+        <div><dt>Address</dt><dd><a href="https://www.google.com/maps/search/?api=1&amp;query=Chatterbox+HK+1+Jalan+Telawi+1+Bangsar+Kuala+Lumpur" target="_blank" rel="noopener">1st Floor, 1 Jalan Telawi 1, Bangsar, 59100 KL</a></dd></div>
+        <div><dt>Phone</dt><dd><a href="tel:+601128008833">011-2800 8833</a></dd></div>
+      </dl>
     </section>
+  </main>
 
-    <footer>
-      <p>© 2027 Chatterbox HK · Bangsar, Kuala Lumpur</p>
-    </footer>
-  </div>
+  <footer><span>© 2027 Chatterbox HK</span><span>Bangsar, Kuala Lumpur</span></footer>
 </body>
 </html>
