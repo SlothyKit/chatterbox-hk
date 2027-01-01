@@ -82,7 +82,7 @@
   <footer><span><a href="./">Back to the home page</a></span><span>Photos for illustration only</span></footer>
 
   <!-- The dishes and prices are in menu.js -->
-  <script src="menu.js?v=1"></script>
+  <script src="menu.js?v=2"></script>
   <script>
     (() => {
       const make = (tag, props = {}, ...kids) => { const el = Object.assign(document.createElement(tag), props); el.append(...kids.filter(Boolean)); return el; };
@@ -133,6 +133,6 @@
       if (location.hash) { const to = document.getElementById(location.hash.slice(1)); if (to) to.scrollIntoView(); }
     })();
   </script>
-  <script src="chat.js?v=2" defer></script>
+  <script src="chat.js?v=3" defer></script>
 </body>
 </html>

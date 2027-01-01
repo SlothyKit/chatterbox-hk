@@ -84,7 +84,7 @@ window.CHATTERBOX = {
       93|Hong Kong French Toast|鮮牛油西多士|12.50||egg|french-toast
       94|Tuna Thick Toast|吞拿鱼厚多士|14.50||fish
       95|Club Sandwich|公司三文治|16.50|pick|?
-      96|Macanese Pork Chop Bun|澳门猪扒包|16.50|pick|pork|pork-chop-bun` },
+      96|Macau Pork Chop Bun|澳门猪扒包|16.50|pick|pork|pork-chop-bun` },
     { name: "Desserts", zh: "甜品", items: `
       701|Osmanthus Jelly|桂花糕|11.80||?
       702|House Sweet Soup of the Day|是日私房糖水|11.80||?` },
@@ -131,7 +131,7 @@ window.CHATTERBOX = {
 
   // Combos the chat suggests: name | dishes | photos
   combos: [
-    ["Afternoon tea", "Macanese Pork Chop Bun + Iced Hong Kong Milk Tea", ["pork-chop-bun", "milk-tea-iced"]],
+    ["Afternoon tea", "Macau Pork Chop Bun + Iced Hong Kong Milk Tea", ["pork-chop-bun", "milk-tea-iced"]],
     ["Sweet tooth", "Hong Kong French Toast + Hong Kong Milk Tea", ["french-toast", "milk-tea-hot"]],
     ["Spice and ice", "Hot & Sour Rice Noodle Soup with Braised Beef Brisket + Red Bean Ice with Milk", ["hot-sour-noodles", "red-bean-ice"]],
     ["Table to share", "Curry Fish Head Claypot + Crispy Sweet & Sour Pork + Golden Salted Egg Squid", ["curry-fish-head", "sweet-sour-pork", "salted-egg-squid"]]
