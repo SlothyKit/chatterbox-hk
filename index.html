@@ -28,8 +28,7 @@
     .logo { width: min(100%, 440px); height: auto; }
     .intro p { font-size: clamp(24px, 2.5vw, 36px); line-height: 1.2; letter-spacing: -0.015em; max-width: 15em; text-wrap: balance; }
     .shot { position: relative; overflow: hidden; }
-    .stage { position: absolute; inset: 0; }
-    .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .stage { position: absolute; inset: 0; transition: transform .9s var(--glide); }
     .hero-photo { width: 100%; height: 100%; object-fit: cover; }
     .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
     .btn { display: inline-flex; align-items: center; min-height: 52px; padding: 0 24px; border-radius: 99px; font-weight: 600; text-decoration: none; transition: background .2s, color .2s; }
@@ -203,70 +202,7 @@
         docTop = photos.map(p => ({ p, top: p.parentElement.offsetTop, bottom: p.parentElement.offsetTop + p.parentElement.offsetHeight }));
       };
 
-      // The burger is made of particles: it builds itself, scatters as you scroll, and parts around the mouse
-      const shot = document.querySelector(".shot"), stage = document.querySelector(".stage"), bun = document.querySelector(".hero-photo");
-      const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d");
-      let dots = [], step = 6, W = 0, H = 0, scatter = 0, scatterGoal = 0, intro = null, painted = "";
-      const lens = { x: 0, y: 0, gx: 0, gy: 0, s: 0, goal: 0 };
-      const red = getComputedStyle(document.documentElement).getPropertyValue("--red").trim();
-      const build = () => {
-        W = stage.offsetWidth; H = stage.offsetHeight;
-        if (!W || !H) return false;
-        const dpr = Math.min(2, devicePixelRatio || 1);
-        canvas.width = W * dpr; canvas.height = H * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        step = Math.max(4, Math.sqrt(W * H / 13000));
-        const cols = Math.ceil(W / step), rows = Math.ceil(H / step);
-        const small = document.createElement("canvas"); small.width = cols; small.height = rows;
-        const sc = small.getContext("2d", { willReadFrequently: true });
-        const k = Math.max(cols / bun.naturalWidth, rows / bun.naturalHeight);
-        const w = bun.naturalWidth * k, h = bun.naturalHeight * k;
-        sc.imageSmoothingQuality = "high";
-        sc.drawImage(bun, (cols - w) / 2, (rows - h) / 2, w, h);
-        const px = sc.getImageData(0, 0, cols, rows).data;
-        dots = [];
-        for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-          const i = (y * cols + x) * 4, r = px[i], g = px[i + 1], b = px[i + 2];
-          if (r - b < 26 && r + g + b > 590) continue; // skip the plain background
-          const a = Math.random() * 6.283, far = 0.25 + Math.random() * 0.75;
-          dots.push({ x: x * step, y: y * step, dx: Math.cos(a) * far * W * 0.55, dy: Math.sin(a) * far * H * 0.4 - H * 0.12, late: Math.random(), c: Math.random() < 0.05 ? red : `rgb(${r},${g},${b})`, home: `rgb(${r},${g},${b})`, wob: a });
-        }
-        painted = "";
-        return true;
-      };
-      const draw = time => {
-        const key = scatter === 0 && lens.s === 0 ? "still" : scatter === 1 ? "gone" : "";
-        if (key && key === painted) return;
-        painted = key;
-        ctx.clearRect(0, 0, W, H);
-        bun.style.opacity = 1 - clamp(scatter / 0.12);
-        const R = Math.min(W, H) * 0.3, hole = R * lens.s;
-        bun.style.maskImage = bun.style.webkitMaskImage = hole > 1 ? `radial-gradient(circle at ${lens.x}px ${lens.y}px, transparent ${hole * 0.72}px, #000 ${hole}px)` : "";
-        if (key) return;
-        for (const d of dots) {
-          let x = d.x, y = d.y, size = step + 0.4, alpha = 1;
-          if (scatter > 0) {
-            const k = ease(clamp(scatter * 1.7 - d.late * 0.7)), turn = k * 0.9;
-            const cx = x - W / 2, cy = y - H / 2;
-            x = W / 2 + cx * Math.cos(turn) - cy * Math.sin(turn) + d.dx * k;
-            y = H / 2 + cx * Math.sin(turn) + cy * Math.cos(turn) + d.dy * k;
-            size *= 1 - k * 0.55; alpha = 1 - k * k;
-            if (alpha < 0.02) continue;
-            ctx.fillStyle = k > 0.08 ? d.c : d.home;
-          } else {
-            const ox = x - lens.x, oy = y - lens.y, far = Math.hypot(ox, oy);
-            if (far > hole) continue;
-            const f = (1 - far / hole) * lens.s, push = Math.sin(far / hole * Math.PI) * lens.s * R * 0.13;
-            x += ox / (far || 1) * push + Math.sin(time / 420 + d.wob) * 7 * f;
-            y += oy / (far || 1) * push + Math.cos(time / 420 + d.wob) * 7 * f;
-            size *= 1 - f * 0.4;
-            ctx.fillStyle = f > 0.1 ? d.c : d.home;
-          }
-          ctx.globalAlpha = alpha;
-          ctx.fillRect(x, y, size, size);
-        }
-        ctx.globalAlpha = 1;
-      };
+      const shot = document.querySelector(".shot"), stage = document.querySelector(".stage");
 
       let running = false, last = 0;
       const frame = time => {
@@ -283,22 +219,6 @@
           const next = glide(m.now, m.goal, 0.14);
           if (next !== m.now || !m.set) { m.now = next; m.set = true; m.el.style.setProperty("--p", next.toFixed(4)); m.el.classList.toggle("flat", next === 1); }
         });
-
-        if (dots.length) {
-          const start = shot.offsetTop, tall = shot.offsetHeight;
-          scatterGoal = clamp((y - start - tall * 0.12) / (tall * 0.62));
-          if (start > 0) scatterGoal = clamp((y - start * 0.55) / (tall * 1.1));
-          if (intro !== null) {
-            const t = clamp((time - intro) / 1900);
-            scatter = Math.max(1 - t, scatterGoal);
-            if (t === 1) intro = null;
-            busy = true;
-          } else scatter = glide(scatter, scatterGoal, 0.18);
-          lens.x = glide(lens.x, lens.gx, 0.16); lens.y = glide(lens.y, lens.gy, 0.16);
-          lens.s = glide(lens.s, scatter > 0 ? 0 : lens.goal, 0.1);
-          if (lens.s > 0) busy = true;
-          draw(time);
-        }
 
         // Phones: the dish at the middle of the screen shows its story, left then right
         if (scrollMode.matches) {
@@ -318,29 +238,14 @@
         if (scrollMode.matches) photos.forEach(q => q.classList.toggle("on", q === p));
       }));
 
-      if (!calm && ctx) {
-        const startBurger = () => {
-          try { if (!build()) throw 0; } catch { dots = []; bun.style.opacity = 1; return; }
-          stage.append(canvas);
-          if (performance.now() < 4000) { intro = performance.now(); scatter = 1; }
-          else bun.style.opacity = 1;
-          wake();
-        };
-        if (bun.complete && bun.naturalWidth) startBurger();
-        else {
-          bun.style.opacity = 0;
-          bun.addEventListener("load", startBurger, { once: true });
-          setTimeout(() => { if (!dots.length) bun.style.opacity = 1; }, 4000);
-        }
-        const aim = e => {
-          const r = canvas.getBoundingClientRect();
-          lens.gx = (e.clientX - r.left) / r.width * W; lens.gy = (e.clientY - r.top) / r.height * H;
-          if (lens.s === 0) { lens.x = lens.gx; lens.y = lens.gy; }
-        };
-        let letGo;
-        shot.addEventListener("pointermove", e => { if (e.pointerType === "mouse") { aim(e); lens.goal = 1; wake(); } });
-        shot.addEventListener("pointerleave", () => { lens.goal = 0; wake(); });
-        shot.addEventListener("click", e => { aim(e); lens.goal = 1; wake(); clearTimeout(letGo); if (scrollMode.matches) letGo = setTimeout(() => { lens.goal = 0; wake(); }, 900); });
+      if (!calm) {
+        // Mouse: the whole burger drifts gently
+        shot.addEventListener("pointermove", e => {
+          if (e.pointerType !== "mouse" || scrollMode.matches) return;
+          const r = shot.getBoundingClientRect();
+          stage.style.transform = `translate(${((e.clientX - r.left) / r.width - 0.5) * -24}px, ${((e.clientY - r.top) / r.height - 0.5) * -24}px) scale(1.06)`;
+        });
+        shot.addEventListener("pointerleave", () => { stage.style.transform = ""; });
 
         // Mouse: dishes lean towards the pointer and catch the light
         photos.forEach(p => {
@@ -355,8 +260,7 @@
       }
 
       const relayout = () => {
-        measure();
-        if (dots.length && (stage.offsetWidth !== W || stage.offsetHeight !== H)) { try { build(); } catch {} }
+        measure(); frame.y = null; // layout moved, so recheck which dish is in the middle
         wake();
       };
       measure(); wake();
